@@ -45,6 +45,9 @@ npm start          # puis ouvrir http://localhost:3000
 Sous Windows, un double-clic sur `lancer-partie.bat` fait tout cela et propose la partie à la
 maison ou par Internet. Mode d'emploi complet : [LISEZMOI.md](LISEZMOI.md).
 
+**Nouveau MJ, pas à l'aise avec l'informatique ?** Le [guide du MJ pas à pas (PDF)](docs/Guide-MJ-Aria.pdf)
+explique tout en images : installer Node.js, télécharger l'application, lancer la première partie.
+
 ## Développement
 
 | Commande | Rôle |
