@@ -1,6 +1,6 @@
 # Aria — table de jeu (aide de jeu non officielle)
 
-[![CI](https://github.com/Helessen/aria-aide-de-jeu/actions/workflows/ci.yml/badge.svg)](https://github.com/Helessen/aria-aide-de-jeu/actions/workflows/ci.yml)
+[![CI](https://github.com/Helessen/aria-aide-de-jeu-non-officielle/actions/workflows/ci.yml/badge.svg)](https://github.com/Helessen/aria-aide-de-jeu-non-officielle/actions/workflows/ci.yml)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)
 
