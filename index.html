@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aria – Table de jeu (aide de jeu non officielle)</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%238b1e2d%22/%3E%3Crect x=%223%22 y=%223%22 width=%2258%22 height=%2258%22 rx=%2211%22 fill=%22none%22 stroke=%22%23f3d27a%22 stroke-width=%221.5%22 opacity=%22.7%22/%3E%3Cpath fill=%22%23fff%22 fill-rule=%22evenodd%22 d=%22M30 8h4l17 42h4v5H40v-5h4l-3.4-9H23.4L20 50h4v5H9v-5h4L30 8zm2 11-7 18h14l-7-18z%22/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Aria – table de jeu <small class="nonoff">aide de jeu non officielle</small></h1>
+        <p>Fiche de personnage, jets d100 et carte du monde.</p>
+      </div>
+      <div class="hdr-r">
+        <span class="netbadge" id="netBadge" hidden></span
+        ><button id="joinBtn" class="modebtn onlyplayer">Mes personnages</button
+        ><button id="sndMute" class="modebtn onlyplayer" aria-pressed="true">Son activé</button
+        ><button id="jrBtn" class="modebtn" aria-expanded="false" aria-controls="journal">
+          Journal<span class="jrcount" id="jrCount" hidden></span>
+        </button>
+        <div class="affichage">
+          <button
+            id="affBtn"
+            class="modebtn"
+            aria-expanded="false"
+            aria-controls="affPanel"
+            title="Thème et lisibilité"
+          >
+            Affichage<span class="affleche" aria-hidden="true"></span>
+          </button>
+          <div id="affPanel" class="affpanel" role="group" aria-label="Réglages d'affichage" hidden>
+            <div class="affrow">
+              <span id="affThemeLbl">Thème</span>
+              <div class="seg" role="radiogroup" aria-labelledby="affThemeLbl">
+                <button type="button" role="radio" aria-checked="true" data-theme-choix="light">
+                  Parchemin</button
+                ><button type="button" role="radio" aria-checked="false" data-theme-choix="dark">
+                  Sombre
+                </button>
+              </div>
+            </div>
+            <label class="affrow affswitch">
+              <span>Police lisible<small>Verdana, texte aéré</small></span>
+              <input type="checkbox" id="lisibleChk" role="switch" />
+            </label>
+            <div class="affnote">Réglages gardés sur cet appareil.</div>
+          </div>
+        </div>
+        <button id="modeBtn" class="modebtn" aria-pressed="false">Mode : MJ</button>
+        <nav class="tabs" aria-label="Sections">
+          <a href="#fiche" data-view="fiche">Fiche<span class="lg">&nbsp;et dés</span></a
+          ><a href="#carte" data-view="carte">Carte<span class="lg">&nbsp;du monde</span></a
+          ><a href="#combat" data-view="combat">Combat</a
+          ><a href="#bestiaire" data-view="bestiaire">Bestiaire</a
+          ><a href="#carnet" data-view="carnet">Carnet</a
+          ><a href="#outils" data-view="outils" class="mj-only">Outils MJ</a>
+        </nav>
+      </div>
+    </header>
+    <main id="view-fiche">
+      <nav class="fnav" aria-label="Aller à une partie de la fiche">
+        <a href="#trayCard" data-fnav>🎲 Dés</a><a href="#compCard" data-fnav>Compétences</a
+        ><a href="#combatCard" data-fnav>Armes</a><a href="#pouvoirCard" data-fnav>Pouvoirs</a
+        ><a href="#compagnonCard" data-fnav>Compagnons</a><a href="#caracCard" data-fnav>Caract.</a
+        ><a href="#magicCard" data-fnav>Magie</a><a href="#invCard" data-fnav>Inventaire</a
+        ><a href="#atelierCard" data-fnav>Atelier</a><a href="#idCard" data-fnav>Identité</a
+        ><a href="#carnetCard" data-fnav>Carnet</a>
+      </nav>
+      <section class="grid" style="gap: 16px">
+        <div class="card persobar">
+          <label style="flex: 1 1 220px">Personnage<select id="persoSel"></select></label>
+          <button id="pNew">+ Nouveau</button><button id="pDup">Dupliquer</button
+          ><button id="pDelP">Supprimer</button><button id="pCrea" class="main">Création guidée</button
+          ><button
+            id="pLibre"
+            title="Personnage hors des règles du livre (astronaute, inventeur, créature…), validé par le MJ"
+          >
+            Création libre</button
+          ><button id="pPrint">Imprimer / PDF</button>
+          <div id="magicAlert" class="malert" hidden role="status"></div>
+        </div>
+        <div id="etatBar" class="card etatbar"></div>
+        <div class="card bandeau" id="idCard">
+          <h2 class="vh">Identité</h2>
+          <div class="bwrap">
+            <div class="portrait" id="portrait"></div>
+            <div class="bid">
+              <input
+                data-k="nom"
+                class="bnom"
+                aria-label="Nom du personnage"
+                placeholder="Nom du personnage"
+              />
+              <div class="grid bmeta">
+                <label>Peuple<input data-k="peuple" /></label>
+                <label>Profession<input data-k="metier" /></label>
+                <label>Âge<input data-k="age" inputmode="numeric" /></label>
+              </div>
+              <p class="note" id="idExtra" style="margin: 0"></p>
+            </div>
+            <div class="bstats">
+              <div class="bpv">
+                <div class="bpvh">
+                  <span>Points de vie</span>
+                  <div class="pv">
+                    <button class="die" data-pv="-1" aria-label="Retirer 1 PV">−</button>
+                    <input data-k="pv" inputmode="numeric" aria-label="PV actuels" />
+                    <span>/</span>
+                    <input data-k="pvMax" inputmode="numeric" aria-label="PV maximum" />
+                    <button class="die" data-pv="1" aria-label="Ajouter 1 PV">+</button>
+                  </div>
+                </div>
+                <div class="bar"><i id="pvBar"></i></div>
+              </div>
+              <div class="bmini">
+                <a href="#combatCard" class="bm"><span>Protection</span><b id="protMini">0</b></a>
+                <a href="#invCard" class="bm"><span>Bourse</span><b id="bourseMini">vide</b></a>
+              </div>
+            </div>
+          </div>
+          <div class="grid motto">
+            <label>Je suis génial·e parce que…<textarea data-k="genial"></textarea></label>
+            <label
+              >Mais la société a des problèmes avec moi parce que…<textarea data-k="probleme"></textarea>
+            </label>
+          </div>
+          <div class="coul" id="couleur"></div>
+        </div>
+        <div class="card" id="caracCard">
+          <h2>Caractéristiques</h2>
+          <div class="grid carac" id="carac"></div>
+          <div class="row">
+            <span class="pool" id="caracTotal"></span>
+            <label style="flex: 0 1 220px"
+              >Points de caractéristiques à répartir<input
+                type="number"
+                min="0"
+                data-r="caracPool"
+                placeholder="libre"
+            /></label>
+          </div>
+          <p class="note" id="caracNote"></p>
+          <details class="cgen" id="cgen">
+            <summary>Déterminer les caractéristiques (3 méthodes du livre)</summary>
+            <div id="cgenBody"></div>
+          </details>
+        </div>
+        <div class="card" id="combatCard">
+          <h2>Vivre ou survivre</h2>
+          <div class="combat">
+            <div class="weapons" id="weapons"></div>
+            <div class="defs">
+              <div class="medal"><span>Protection</span><b id="protOut">0</b></div>
+              <label>Armure<select id="armorSel"></select></label>
+              <label>Bonus de protection<input type="number" id="protBonus" min="-10" max="20" /></label>
+              <div class="medal bl">
+                <span>Blessures</span>
+                <div class="pv">
+                  <button class="die" data-bl="-1" aria-label="Retirer une blessure">−</button
+                  ><b id="blOut">0</b
+                  ><button class="die" data-bl="1" aria-label="Ajouter une blessure">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            « Attaquer » lance 1d100 contre Combat rapproché (mêlée) ou Combat à distance ; si le jet réussit,
+            les dégâts de l'arme sont lancés. Catalogue d'armes et d'armures repris du système Foundry VTT
+            communautaire « Aria – GOR » : à vérifier avec ton livre.
+          </p>
+        </div>
+        <div class="card" id="atelierCard">
+          <h2>Atelier</h2>
+          <div class="atelier" id="atelierBody"></div>
+          <p class="note">
+            Carte réservée aux personnages qui ont une compétence spéciale d'artisan (Forge, Mécanique,
+            Invention, Armurerie…) : affûter (+1 aux dégâts pour le prochain combat), améliorer une arme (dans
+            un atelier : 20 % de chance, +10 % à chaque échec, retour à 20 % après une réussite ; amélioration
+            permanente), forger une arme nommée, améliorer ou réparer un golem. Travailler la nuit : −10 % à
+            tous les jets jusqu'au repos. Le MJ valide chaque résultat (journal) et peut retirer un
+            modificateur avec ✕ sur l'arme.
+          </p>
+        </div>
+        <div class="card" id="compCard">
+          <h2>Compétences</h2>
+          <div class="row" style="margin: 0 0 12px; align-items: end">
+            <label style="flex: 1 1 240px"
+              >Calcul de la base<select id="calcSel">
+                <option value="moy">Moyenne des 2 caractéristiques × 5</option>
+                <option value="som">Somme des 2 caractéristiques × 2</option>
+              </select></label
+            >
+            <label style="flex: 0 1 150px">Points bonus<input type="number" min="0" data-r="pool" /></label>
+            <span class="pool" id="poolOut" aria-live="polite"></span>
+          </div>
+          <div class="tbl">
+            <table>
+              <thead>
+                <tr>
+                  <th>Compétence</th>
+                  <th>Liens</th>
+                  <th style="text-align: right">Base</th>
+                  <th>Bonus</th>
+                  <th style="text-align: right">Score</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="comps"></tbody>
+            </table>
+          </div>
+          <h3 style="font-size: 17px; margin: 18px 0 6px">Compétences spéciales</h3>
+          <div class="tbl">
+            <table>
+              <tbody id="specs"></tbody>
+            </table>
+          </div>
+          <div class="row mj-only">
+            <button id="addComp">+ Ajouter une compétence spéciale</button>
+          </div>
+          <div class="row mj-only" id="speRecharge" hidden>
+            <span class="sub">Recharger les usages :</span
+            ><button data-recharge-tout="jour">Nouveau jour</button
+            ><button data-recharge-tout="semaine">Nouvelle semaine</button
+            ><button data-recharge-tout="mois">Nouveau mois</button
+            ><button data-recharge-tout="campagne">Nouvelle campagne</button>
+          </div>
+          <datalist id="metierSugg"></datalist>
+          <div id="ajustMJ"></div>
+          <p class="note">
+            Les 20 compétences du jeu et leurs caractéristiques liées sont fixes ; seul le bonus se modifie.
+            Score = base (selon le calcul choisi, arrondi à l'inférieur ; un score de mage la remplace s'il
+            est supérieur) + bonus + modificateurs de création. Livre : moyenne × 5 sans points, ou somme × 2
+            avec 50 points (90 % au maximum à la création). Les compétences spéciales sont à part : un score
+            fixé par le MJ (ou aucun jet) et parfois un nombre d'usages par jour, semaine, mois ou campagne ;
+            elles n'utilisent ni les caractéristiques ni les points bonus.
+          </p>
+        </div>
+        <div class="card" id="magicCard">
+          <h2>Magie</h2>
+          <div id="magicBody"></div>
+          <p class="note">
+            Noble magie d'Aria (52 cartes + le joker) : la carte prise est regardée puis utilisée ou jetée, et
+            perdue à jamais ; en début de scénario, autant de cartes en main que le cercle. À une carte
+            restante : folie de la fin (−20 à toutes les compétences). Dernière carte utilisée : folie. Varna
+            : sortilèges, modificateur régional et cérémonie. Kniga : potions.
+          </p>
+        </div>
+        <div class="card" id="pouvoirCard">
+          <h2>Pouvoirs</h2>
+          <div id="pouvoirBody"></div>
+          <p class="note">
+            Pouvoirs libres (technologie, don, magie inventée) : un jet sous la compétence choisie, puis
+            l'effet. Les pouvoirs actifs apparaissent dans les actions de combat ; un pouvoir limité se
+            recharge avec « Nouveau jour ». Passif : protection ajoutée en permanence. Le MJ fixe les chiffres
+            à la validation.
+          </p>
+        </div>
+        <div class="card" id="compagnonCard">
+          <h2>Compagnons</h2>
+          <div id="compBody"></div>
+          <p class="note">
+            Golem : se bat aux côtés de son maître ; au combat, il agit pendant le tour de son maître, à la
+            place de son action. À 0 PV il est hors service : on le répare (et on l'améliore) à l'atelier.
+            Familier : une compétence utile hors combat (Pister, Chasser, Percevoir…) ; s'il est blessé, il
+            s'enfuit.
+          </p>
+        </div>
+        <div class="card avec-aide" id="invCard">
+          <button
+            type="button"
+            class="aide-btn"
+            aria-expanded="false"
+            aria-controls="invAide"
+            aria-label="Aide de l'inventaire"
+            title="Aide de l'inventaire"
+          >
+            ?
+          </button>
+          <h2>Inventaire</h2>
+          <div class="aide-pop" id="invAide" role="region" aria-label="Aide de l'inventaire" hidden>
+            <b>Équipement</b><br />
+            Tout ce que possède le personnage est ici. Les emplacements Arme et Armure (carte « Vivre ou
+            survivre ») ne proposent que les armes et armures de l'inventaire ; l'objet équipé porte la
+            mention « équipé ». Retirer un objet de l'inventaire le déséquipe.<br />
+            <b>Munitions</b><br />
+            La quantité de la ligne <b>Flèches</b> (ou <b>Carreaux</b>) est le nombre de projectiles : l'arc
+            ne prend que des flèches, l'arbalète que des carreaux. Chaque tir en retire un ; après le combat,
+            on en ramasse la moitié.<br />
+            Un lot acheté au catalogue ajoute 20 au stock. Une nouvelle ligne « flèches 15 » rejoint aussi le
+            stock existant.<br />
+            Arme personnalisée à distance : choisis sa munition sur la carte de l'arme (flèches, carreaux, ou
+            un nom libre comme « billes de fronde », qui sera alors une ligne de l'inventaire).<br />
+            <b>Achats</b><br />
+            « Acheter » demande au MJ de valider : il peut marchander le prix (le catalogue donne un prix
+            moyen).
+          </div>
+          <div class="purse" id="purse"></div>
+          <p class="note" id="purseTotal"></p>
+          <div class="tbl">
+            <table class="inv">
+              <thead>
+                <tr>
+                  <th>Objet</th>
+                  <th>Catégorie</th>
+                  <th>Qté</th>
+                  <th>Combat</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="inv"></tbody>
+            </table>
+          </div>
+          <div class="row"><button id="invAdd">+ Objet libre</button></div>
+          <details class="shop" open>
+            <summary>Catalogue du jeu</summary>
+            <div class="row" style="margin-top: 6px">
+              <input
+                id="shopQ"
+                placeholder="Rechercher : corde, épée, cheval…"
+                style="flex: 2 1 200px"
+                aria-label="Rechercher dans le catalogue"
+              />
+              <select id="shopCat" style="flex: 1 1 150px" aria-label="Catégorie"></select>
+            </div>
+            <ul class="shoplist" id="shopList"></ul>
+          </details>
+        </div>
+        <div class="card" id="carnetCard">
+          <h2>Carnet du personnage</h2>
+          <label
+            >États et blessures durables (blessure ancienne, maladie, malédiction…)<input
+              data-k="etats"
+              placeholder="ex. épaule gauche fragile depuis l'embuscade du col"
+          /></label>
+          <label class="carnet-notes"
+            >Contacts, dettes, indices, objectifs…<textarea data-k="notes" rows="10"></textarea>
+          </label>
+        </div>
+        <div class="card">
+          <details>
+            <summary>Règles et sauvegarde</summary>
+            <div class="grid id" style="margin-top: 8px">
+              <label>Réussite critique jusqu'à<input type="number" min="0" max="100" data-r="crit" /></label>
+              <label
+                >Échec critique à partir de<input type="number" min="1" max="100" data-r="fumble"
+              /></label>
+              <label
+                >Jet de caractéristique = valeur ×<input type="number" min="1" max="20" data-r="mult"
+              /></label>
+            </div>
+            <div class="row">
+              <button id="copyJson">Copier la fiche (JSON)</button>
+              <label style="display: inline-grid"
+                ><span>Importer un fichier .json</span
+                ><input type="file" id="fileIn" accept=".json,application/json"
+              /></label>
+              <button id="reset">Vider cette fiche</button>
+            </div>
+            <p class="note">
+              La fiche est gardée dans ce navigateur. Copie le JSON pour la sauvegarder ailleurs.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="card" id="trayCard">
+          <h2>Piste de dés</h2>
+          <div class="tray" id="tray">
+            <canvas id="dice3d" aria-label="Dés en 3D"></canvas>
+            <svg class="d" id="dT" viewBox="0 0 100 100" aria-hidden="true">
+              <polygon points="50,3 95,40 50,97 5,40" fill="#f4ede4" stroke="#2b1a1c" stroke-width="2" />
+              <polygon points="50,3 78,44 50,62 22,44" fill="#fffaf3" stroke="#2b1a1c" stroke-width="1.5" />
+              <path d="M5,40 22,44 M95,40 78,44 M50,62 50,97" stroke="#2b1a1c" stroke-width="1.5" />
+              <text
+                x="50"
+                y="47"
+                text-anchor="middle"
+                font-family="Cinzel,serif"
+                font-weight="700"
+                font-size="21"
+                fill="#5a1426"
+              >
+                00
+              </text>
+            </svg>
+            <svg class="d" id="dU" viewBox="0 0 100 100" aria-hidden="true">
+              <polygon points="50,3 95,40 50,97 5,40" fill="#c9a24a" stroke="#2b1a1c" stroke-width="2" />
+              <polygon points="50,3 78,44 50,62 22,44" fill="#e2c272" stroke="#2b1a1c" stroke-width="1.5" />
+              <path d="M5,40 22,44 M95,40 78,44 M50,62 50,97" stroke="#2b1a1c" stroke-width="1.5" />
+              <text
+                x="50"
+                y="48"
+                text-anchor="middle"
+                font-family="Cinzel,serif"
+                font-weight="700"
+                font-size="24"
+                fill="#2b1a1c"
+              >
+                0
+              </text>
+            </svg>
+            <div class="picks">
+              <button class="tag" data-pick="tens" aria-label="Changer la couleur du dé des dizaines">
+                <i class="chip" id="chipT"></i>Dizaines
+              </button>
+              <button class="tag" data-pick="units" aria-label="Changer la couleur du dé des unités">
+                <i class="chip" id="chipU"></i>Unités
+              </button>
+            </div>
+          </div>
+          <div class="pal" id="pal" hidden>
+            <div class="row" style="justify-content: space-between; margin: 0">
+              <b id="palTitle" style="font-family: Cinzel, serif"></b
+              ><button class="die" id="palClose" aria-label="Fermer">✕</button>
+            </div>
+            <div class="sw" id="swatches"></div>
+            <div class="row">
+              <label class="clr">Fond<input type="color" id="cBg" /></label>
+              <label class="clr">Chiffres<input type="color" id="cInk" /></label>
+              <span class="sub" style="flex: 1 1 160px; font-size: 14px"
+                >Le motif du style choisi est conservé.</span
+              >
+            </div>
+          </div>
+          <div class="res" aria-live="polite">
+            <div class="big" id="total">–</div>
+            <div class="verdict" id="verdict">Prêt à lancer</div>
+            <div class="sub" id="detail">Choisis une compétence ou lance un jet libre.</div>
+            <div id="dmgOut" style="grid-column: 2" aria-live="polite"></div>
+            <div id="dmgDice" class="dmgdice" style="grid-column: 1 / -1"></div>
+          </div>
+          <div class="row">
+            <label style="flex: 1 1 120px"
+              >Bonus / malus<input type="number" id="mod" value="0" step="5"
+            /></label>
+            <label style="flex: 1 1 120px"
+              >Seuil libre<input type="number" id="freeT" min="0" max="100" placeholder="aucun"
+            /></label>
+          </div>
+          <div class="row">
+            <button class="main" id="freeRoll" style="flex: 1">Lancer 1d100</button>
+            <label class="chk"><input type="checkbox" id="animOn" /> Animer les dés</label>
+            <label class="chk mj-only" title="Le résultat ne s'affiche que chez le MJ"
+              ><input type="checkbox" id="secretRoll" /> Jet secret</label
+            >
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="margin: 0 0 6px; justify-content: space-between">
+            <h2 style="margin: 0">Historique</h2>
+            <button id="clearH">Effacer</button>
+          </div>
+          <ul class="hist" id="hist"></ul>
+        </div>
+      </aside>
+    </main>
+    <section id="view-carte" hidden>
+      <div id="map" aria-label="Carte du monde d'Aria"></div>
+      <aside class="mapside">
+        <div class="card">
+          <label
+            >Rechercher un lieu<input id="search" list="placeList" placeholder="Aria, Varna, Kniga…"
+          /></label>
+          <datalist id="placeList"></datalist>
+          <div class="filters" style="margin-top: 10px" id="filters">
+            <label class="chk"><input type="checkbox" data-f="capitale" checked /> Capitales</label>
+            <label class="chk"><input type="checkbox" data-f="ville" checked /> Villes</label>
+            <label class="chk"><input type="checkbox" data-f="village" checked /> Villages</label>
+            <label class="chk"><input type="checkbox" data-f="region" checked /> Régions</label>
+            <label class="chk"><input type="checkbox" data-f="perso" checked /> Mes lieux</label>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Outils</h2>
+          <div class="tools">
+            <button data-tool="measure" aria-pressed="false">Mesurer</button>
+            <button data-tool="add" aria-pressed="false" class="mj-only">Ajouter un lieu</button>
+            <button data-tool="group" aria-pressed="false" class="mj-only">Placer le groupe</button>
+          </div>
+          <label class="chk joueur-only"
+            ><input type="checkbox" id="followGrp" checked /> Suivre le groupe sur la carte</label
+          >
+          <p class="note" id="toolHelp">
+            Clique sur un repère pour voir le lieu. Molette ou pincement pour zoomer.
+          </p>
+          <div id="measureOut" hidden></div>
+          <div class="mj-only fogbox">
+            <h3 class="h3">Brouillard de guerre</h3>
+            <label class="chk"><input type="checkbox" id="fogOn" /> Activer le brouillard</label>
+            <div class="tools">
+              <button data-tool="reveal" aria-pressed="false">Révéler</button
+              ><button data-tool="hide" aria-pressed="false">Recouvrir</button
+              ><button id="fogAll">Tout révéler</button>
+            </div>
+            <label style="margin-top: 8px"
+              >Taille du pinceau<input type="range" id="fogR" min="20" max="300" value="90"
+            /></label>
+            <div class="row"><button id="fogReset">Tout recouvrir</button></div>
+            <p class="note">
+              Le MJ voit la carte à travers un voile ; en mode joueur, les zones non révélées et les lieux
+              qu'elles contiennent sont cachés.
+            </p>
+          </div>
+        </div>
+        <div class="card" id="placeCard">
+          <p class="sub" style="margin: 0">Aucun lieu sélectionné.</p>
+        </div>
+      </aside>
+    </section>
+    <section id="view-combat" class="vwrap" hidden>
+      <div class="card avec-aide" id="plCard">
+        <button
+          type="button"
+          class="aide-btn"
+          id="pboardAide"
+          aria-expanded="false"
+          aria-controls="pboardHint"
+          aria-label="Aide du plateau"
+          title="Aide du plateau"
+        >
+          ?
+        </button>
+        <div class="chead">
+          <h2>Plateau</h2>
+          <div class="row mj-only" style="margin: 0">
+            <select id="plFond" aria-label="Fond du plateau" style="flex: 0 1 220px"></select
+            ><select id="plGen" aria-label="Type de fond à générer" style="flex: 0 1 170px"></select
+            ><button id="pbAdd">+ Générer</button><button id="plImp">Importer une image…</button>
+          </div>
+        </div>
+        <div class="row mj-only plEdit" id="plEdit">
+          <label>Nom<input id="plNom" style="width: 170px" /></label
+          ><label
+            >Catégorie<input
+              id="plCat"
+              list="plCatList"
+              style="width: 150px"
+              placeholder="ex. Donjon n°1" /><datalist id="plCatList"></datalist></label
+          ><label
+            >Cases<span class="dims"
+              ><input type="number" id="plCols" min="4" max="60" aria-label="Colonnes" /> ×
+              <input type="number" id="plRows" min="4" max="60" aria-label="Lignes" /></span></label
+          ><label class="chk"><input type="checkbox" id="plGrid" checked /> Quadrillage</label
+          ><label class="chk" title="9 m (6 cases) par round ; sprint 18 m (12 cases) sans action"
+            ><input type="checkbox" id="plLim" checked /> Limiter les déplacements</label
+          ><button id="plVar">Nouvelle variante</button><button id="plAuto">Replacer les pions</button
+          ><button id="plDel">Supprimer ce fond</button>
+        </div>
+        <div class="pparty" id="plParty"></div>
+        <div class="pscroll"><div class="pboard" id="plBoard"></div></div>
+        <div class="aide-pop" id="pboardHint" role="region" aria-label="Aide du plateau" hidden>
+          <b>Le plateau</b><br />
+          1 case = 1,5 m. Glisse ton pion pour le déplacer (le MJ déplace tous les pions). Clique sur un pion
+          pour voir sa portée et ses déplacements, puis sur un ennemi pour en faire sa cible. Déplacement : 9
+          m (6 cases ; une diagonale compte double) par round pendant son tour ; sprint jusqu'à 18 m (12
+          cases) mais sans action (MJ : Maj + glisser pour un déplacement libre). Corps à corps : seulement au
+          contact (cases voisines, diagonales comprises) ; à distance : portée de l'arme. Un crâne marque les
+          boss. Clic droit, appui long ou Alt + clic : montrer un endroit à la table (ping). « Annuler le
+          déplacement » remet le pion à sa case du début du tour, tant que le personnage n'a pas agi.
+        </div>
+      </div>
+      <div class="card avec-aide" id="fightCard">
+        <button
+          type="button"
+          class="aide-btn"
+          aria-expanded="false"
+          aria-controls="cAide"
+          aria-label="Aide du combat"
+          title="Aide du combat"
+        >
+          ?
+        </button>
+        <div class="chead">
+          <h2>Combat · round <span id="cRound">1</span></h2>
+          <b id="cTurn"></b>
+          <div class="row" style="margin: 0">
+            <button class="main mj-only" id="cNext">Tour suivant</button
+            ><button id="cInit" class="mj-only">Lancer l'initiative</button
+            ><button id="cSort" class="mj-only">Trier (le plus petit commence)</button
+            ><button id="cReset" class="mj-only">Fin du combat</button>
+          </div>
+        </div>
+        <div class="row mj-only">
+          <select id="cGroupe" aria-label="Groupe de joueurs" style="flex: 0 1 200px" hidden></select
+          ><button id="cAddPJ">+ Tous les personnages</button
+          ><select id="cBestSel" aria-label="Fiche du bestiaire" style="flex: 0 1 260px"></select
+          ><button id="cAddBest">+ Ajouter cet adversaire</button
+          ><button id="cAddFree">+ Participant libre</button
+          ><button id="cAddPnj" aria-controls="cPnjForm">+ PNJ…</button
+          ><label
+            class="chk"
+            title="Les adversaires ajoutés arrivent dissimulés aux joueurs (embuscade) ; ils se révèlent en attaquant ou avec « Révéler »"
+            ><input type="checkbox" id="cAddCache" /> Ajouter dissimulé</label
+          >
+        </div>
+        <div id="cPnjForm" class="cpnj mj-only" hidden>
+          <div class="row">
+            <label>Modèle<select id="cPnjModele"></select></label
+            ><label>Camp<select id="cPnjCamp"></select></label
+            ><label>Nombre<input type="number" id="cPnjNb" min="1" max="12" value="1" /></label
+            ><label>Nom (facultatif)<input id="cPnjNom" placeholder="ex. Maître Orsini" /></label
+            ><button class="main" id="cPnjGo">Ajouter</button>
+          </div>
+          <div class="row">
+            <label>Scène toute prête<select id="cPnjScene"></select></label
+            ><button id="cPnjSceneGo">Remplir la scène</button>
+            <span class="sub"
+              >Neutre : figurant d'une scène, sans tour de jeu ; tout le monde peut le viser. Change son camp
+              dans sa ligne s'il prend parti.</span
+            >
+          </div>
+        </div>
+        <div id="cDef" class="cdef" hidden></div>
+        <div id="cForce" class="cforce" hidden aria-live="polite"></div>
+        <div id="cPending" class="cpending" hidden></div>
+        <div class="row joueur-only" style="margin: 0 0 8px">
+          <button class="main" id="cEndTurn" hidden>Terminer mon tour</button
+          ><span class="sub" id="cMine"></span>
+        </div>
+        <label class="chk mj-only"
+          ><input type="checkbox" id="cProt" checked /> Déduire la protection des dégâts infligés</label
+        ><label
+          class="chk mj-only"
+          title="Décoché : les joueurs voient seulement « touche » ou « rate », sans le dé ni les critiques"
+          ><input type="checkbox" id="cJetsVis" /> Jets des créatures visibles par les joueurs</label
+        >
+        <details class="oppo mj-only" id="cOppo">
+          <summary>Jet d'opposition</summary>
+          <div class="row" style="margin: 6px 0 0; align-items: center">
+            <select id="opA" aria-label="Premier participant"></select
+            ><select id="opAc" aria-label="Sa compétence"></select
+            ><b>contre</b
+            ><select id="opB" aria-label="Second participant"></select
+            ><select id="opBc" aria-label="Sa compétence"></select
+            ><button class="main" id="opGo">Opposer</button>
+          </div>
+          <p class="sub" style="margin: 4px 0 0">
+            Règle du livre : chacun lance sous sa compétence. Si un seul réussit, il l'emporte ; si les deux
+            réussissent, le plus petit résultat gagne ; si les deux échouent, rien ne change. À réserver aux
+            moments où l'enjeu le mérite : sinon, un simple jet avec un malus suffit.
+          </p>
+        </details>
+        <div class="tbl">
+          <table class="ctab">
+            <thead>
+              <tr>
+                <th>Init.</th>
+                <th>Participant</th>
+                <th>PV</th>
+                <th>Prot.</th>
+                <th>Action</th>
+                <th>Dégâts / soins</th>
+                <th>État</th>
+                <th class="mj-only"></th>
+              </tr>
+            </thead>
+            <tbody id="cRows"></tbody>
+          </table>
+        </div>
+        <div class="aide-pop" id="cAide" role="region" aria-label="Aide du combat" hidden>
+          <b>Initiative et tableau</b><br />
+          Initiative : chacun lance un jet de Réflexes (1d100) ; le plus petit résultat agit en premier. «
+          Lancer l'initiative » fait tous les jets et affiche l'ordre à toute la table (égalité : le meilleur
+          pourcentage de Réflexes passe devant, puis l'ordre alphabétique). On peut aussi saisir les valeurs
+          puis « Trier ». Les flèches ▲▼ ajustent l'ordre. Les PV des personnages sont reliés à leur fiche. En
+          mode joueur, l'état des adversaires remplace leurs PV.
+        </div>
+      </div>
+      <div class="card">
+        <h2>Journal du combat</h2>
+        <ol id="cLog" class="clog"></ol>
+      </div>
+    </section>
+    <section id="view-carnet" class="vwrap carnet" hidden>
+      <div class="card">
+        <div class="chead">
+          <h2>Notes</h2>
+          <div class="segs" role="tablist">
+            <button data-nscope="prive" aria-pressed="true">Mes notes</button
+            ><button data-nscope="groupe" aria-pressed="false">Notes du groupe</button>
+          </div>
+        </div>
+        <div class="row" style="margin: 0 0 8px">
+          <button class="main" id="nNew">+ Nouvelle note</button
+          ><input
+            id="nQ"
+            placeholder="Rechercher dans les notes…"
+            aria-label="Rechercher dans les notes"
+            style="flex: 1 1 180px"
+          />
+        </div>
+        <div class="nsplit">
+          <ul class="nlist" id="nList"></ul>
+          <div id="nEdit" class="nedit"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="chead">
+          <h2>Campagne</h2>
+          <div class="segs">
+            <button data-ctype="quete" aria-pressed="true">Quêtes</button
+            ><button data-ctype="intrigue" aria-pressed="false" class="mj-only">Intrigues</button
+            ><button data-ctype="evenement" aria-pressed="false">Chronologie</button>
+          </div>
+        </div>
+        <div class="row mj-only" style="margin: 0 0 8px">
+          <button class="main" id="cpNew">+ Ajouter</button>
+        </div>
+        <div class="nsplit">
+          <ul class="nlist" id="cpList"></ul>
+          <div id="cpEdit" class="nedit"></div>
+        </div>
+      </div>
+    </section>
+    <section id="view-outils" class="vwrap outils" hidden>
+      <div class="card mj-only" id="grpCard">
+        <h2>Groupes de joueurs</h2>
+        <div id="grpBody"></div>
+      </div>
+      <div class="card" id="bkCard">
+        <h2>Sauvegardes de la partie</h2>
+        <div id="bkBody"></div>
+      </div>
+      <div class="card netonly">
+        <h2>Mot de passe de la table</h2>
+        <p class="sub" id="passState" style="margin: 0 0 8px"></p>
+        <div class="row" style="margin: 0">
+          <input
+            type="password"
+            id="passNew"
+            autocomplete="new-password"
+            placeholder="Nouveau mot de passe"
+            aria-label="Nouveau mot de passe"
+            style="flex: 1 1 200px"
+          /><button class="main" id="passSet">Définir</button><button id="passDel">Retirer</button>
+        </div>
+        <p class="note">
+          Les joueurs devront le saisir pour rejoindre la partie ; ils restent joueurs. Toi, sur ce PC (ou
+          avec le code MJ), tu n'en as pas besoin. Il est enregistré haché, jamais en clair.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Ambiance sonore</h2>
+        <div id="sndBody"></div>
+        <p class="note">
+          Dépose tes fichiers audio dans le dossier <b>sons</b> à côté de <code>server.cjs</code>. « Ambiance
+          » joue en boucle (avec fondu) et remplace l'ambiance en cours ; « Effet » joue une fois par-dessus.
+          En réseau, les joueurs entendent la même chose (ils peuvent couper le son de leur côté).
+        </p>
+      </div>
+      <div class="card">
+        <h2>Documents à montrer</h2>
+        <div id="docBody"></div>
+      </div>
+      <div class="card">
+        <h2>Générateurs</h2>
+        <div class="row" style="margin: 0 0 8px">
+          <label style="flex: 1 1 180px">Région<select id="genRegion"></select></label>
+          <button class="main" data-gen="noms">Noms</button
+          ><button class="main" data-gen="pnj">PNJ de taverne</button
+          ><button class="main" data-gen="rumeur">Rumeur</button
+          ><button class="main" data-gen="butin">Butin</button>
+        </div>
+        <p class="note" style="margin-top: 0">
+          Noms inventés d'après l'ambiance de chaque région, rumeurs et PNJ aléatoires : de l'inspiration, pas
+          du contenu officiel.
+        </p>
+        <ul class="genlist" id="genList"></ul>
+      </div>
+      <div class="card">
+        <h2>Imprimer les fiches</h2>
+        <div id="prList" class="prlist"></div>
+        <div class="row"><button class="main" id="prGo">Imprimer / enregistrer en PDF</button></div>
+        <p class="note">
+          Dans la fenêtre d'impression, choisis « Enregistrer au format PDF » pour obtenir un fichier.
+        </p>
+      </div>
+    </section>
+    <section id="view-bestiaire" class="vwrap bview" hidden>
+      <div class="card">
+        <h2>Bestiaire et PNJ</h2>
+        <div class="row" style="margin: 0 0 8px">
+          <input id="bQ" placeholder="Rechercher…" aria-label="Rechercher" style="flex: 2 1 160px" /><select
+            id="bKind"
+            aria-label="Type"
+            style="flex: 1 1 120px"
+          >
+            <option value="">Tous</option>
+            <option>Créature</option>
+            <option>PNJ</option>
+          </select>
+        </div>
+        <div class="row mj-only" style="margin: 0 0 8px">
+          <button class="main" id="bNew" style="flex: 1 1 140px">+ Nouvelle fiche</button
+          ><button
+            id="bEx"
+            style="flex: 1 1 180px"
+            title="Bandits, chef des bandits, élémentaire d'eau, animaux, mercenaire, mort-vivants…"
+          >
+            + Exemples de créatures
+          </button>
+        </div>
+        <ul id="bList" class="bl"></ul>
+      </div>
+      <div class="card" id="bEdit"></div>
+      <datalist id="weaponList"></datalist>
+    </section>
+    <div
+      class="planov showov"
+      id="achatOv"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="achatTitre"
+    >
+      <div class="showbox achatbox">
+        <h2 id="achatTitre">Achat à valider</h2>
+        <p id="achatTxt"></p>
+        <p class="sub" id="achatPrixCat"></p>
+        <fieldset class="achatprix">
+          <legend>Prix demandé (marchandage)</legend>
+          <div class="purse" id="achatPrix"></div>
+        </fieldset>
+        <p class="sub" id="achatBourse"></p>
+        <p class="sub" id="achatFile"></p>
+        <div class="row" style="justify-content: center">
+          <button class="main" id="achatOk">Valider l'achat</button><button id="achatNon">Refuser</button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="planov showov"
+      id="askOv"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Jet demandé par le MJ"
+    >
+      <div class="showbox">
+        <h2>Jet demandé</h2>
+        <p id="askTxt"></p>
+        <p class="sub" id="askScore"></p>
+        <div class="row" style="justify-content: center">
+          <button class="main" id="askGo">Lancer les dés</button><button id="askLater">Plus tard</button>
+        </div>
+      </div>
+    </div>
+    <div class="planov showov" id="authOv" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <form class="showbox" id="authForm">
+        <h2 id="authTitle">Table protégée</h2>
+        <p>Le MJ a mis un mot de passe sur cette partie.</p>
+        <input
+          type="password"
+          id="authPass"
+          autocomplete="current-password"
+          placeholder="Mot de passe de la table"
+          aria-label="Mot de passe de la table"
+          style="width: 100%"
+        />
+        <p class="sub" id="authErr" role="alert" style="color: var(--ko)"></p>
+        <button class="main" type="submit" style="width: 100%">Rejoindre la partie</button>
+      </form>
+    </div>
+    <div class="initov" id="initOv" hidden role="dialog" aria-modal="true" aria-labelledby="initTitle">
+      <div class="initbox">
+        <h2 id="initTitle">Ordre d'attaque</h2>
+        <p class="sub">Jet de Réflexes : le plus petit commence</p>
+        <ol id="initList"></ol>
+        <button class="main" id="initClose">Au combat !</button>
+      </div>
+    </div>
+    <div
+      class="planov showov"
+      id="showOv"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Le MJ vous montre"
+    >
+      <div class="showbox">
+        <button class="die" id="showClose" aria-label="Fermer">✕</button>
+        <div id="showBody"></div>
+      </div>
+    </div>
+    <div class="planov showov" id="cardOv" hidden role="dialog" aria-modal="true" aria-label="Magie d'Aria">
+      <div class="showbox cardbox">
+        <button class="die" id="cardClose" aria-label="Fermer">✕</button>
+        <div id="cardBody"></div>
+      </div>
+    </div>
+    <div
+      class="planov showov finov"
+      id="finOv"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Fin du combat"
+    >
+      <div class="showbox finbox"><div id="finBody"></div></div>
+    </div>
+    <div class="planov" id="planOv" hidden role="dialog" aria-modal="true" aria-labelledby="planTitle">
+      <div class="planbox">
+        <div class="planhead">
+          <h2 id="planTitle">Plan</h2>
+          <div class="row mj-only" style="margin: 0">
+            <button id="plAdd" aria-pressed="false">Ajouter un repère</button
+            ><button id="plGroup" aria-pressed="false">Placer le groupe</button
+            ><button id="plShow" class="netonly">Montrer aux joueurs</button>
+          </div>
+          <span class="sub" id="plHint"></span>
+          <button class="die" id="planClose" aria-label="Fermer le plan">✕</button>
+        </div>
+        <div class="planbody">
+          <div id="planMap"></div>
+          <aside class="planleg" id="planLeg" hidden></aside>
+        </div>
+        <p class="planmsg" id="planMsg" hidden></p>
+      </div>
+    </div>
+    <div class="floatroll" id="floatRoll" hidden aria-live="polite">
+      <b id="frTotal">–</b>
+      <div>
+        <div id="frVerdict"></div>
+        <div class="sub" id="frDetail"></div>
+        <div id="frDmg"></div>
+        <div id="frDice" class="dmgdice"></div>
+      </div>
+      <button class="die" id="frClose" aria-label="Fermer le résultat">✕</button>
+    </div>
+    <div class="planov" id="joinOv" hidden role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+      <div class="joinbox card">
+        <h2 id="joinTitle">Rejoindre la partie</h2>
+        <label>Ton prénom<input id="joinName" maxlength="40" autocomplete="nickname" /></label>
+        <h3 class="h3">Personnages préparés par le MJ</h3>
+        <ul class="joinlist" id="joinList"></ul>
+        <div class="row">
+          <button class="main" id="joinCrea">Création guidée</button
+          ><button id="joinLibre">Création libre</button><button id="joinNew">Fiche vierge</button>
+          <label class="filebtn"
+            >Importer ma fiche (.json)<input type="file" id="joinFile" accept=".json,application/json"
+          /></label>
+        </div>
+        <div class="row"><button id="joinClose" hidden>Fermer</button></div>
+      </div>
+    </div>
+    <aside class="drawer" id="journal" hidden aria-label="Journal de table">
+      <div class="drhead">
+        <h2>Journal de table</h2>
+        <button class="die" id="jrClose" aria-label="Fermer le journal">✕</button>
+      </div>
+      <ol class="jrlist" id="jrList" aria-live="polite"></ol>
+      <form class="jrform" id="jrForm">
+        <div class="row" style="margin: 0">
+          <select id="jrKind" aria-label="Type de message" class="mj-only">
+            <option value="msg">Message</option>
+            <option value="desc">Description (narration)</option>
+          </select>
+          <select id="jrTo" aria-label="Destinataire"></select>
+        </div>
+        <details class="askbox mj-only" id="askBox">
+          <summary>Demander un jet à un joueur<span class="askx" aria-hidden="true">✕</span></summary>
+          <div class="row" style="margin: 6px 0 0">
+            <select id="askPj" aria-label="Personnage" style="flex: 1 1 140px"></select
+            ><select id="askComp" aria-label="Compétence" style="flex: 2 1 180px"></select>
+          </div>
+          <div
+            class="segs askmods"
+            role="group"
+            aria-label="Difficulté de l'adversaire"
+            style="margin: 6px 0 0"
+          >
+            <button type="button" data-askmod="0" aria-pressed="true">Normal</button
+            ><button type="button" data-askmod="-10" aria-pressed="false">Méfiant −10</button
+            ><button type="button" data-askmod="-20" aria-pressed="false">Coriace −20</button
+            ><button type="button" data-askmod="-30" aria-pressed="false">Très expérimenté −30</button>
+          </div>
+          <div class="row" style="margin: 6px 0 0; align-items: end">
+            <label style="flex: 0 1 130px"
+              >Modificateur<input type="number" id="askMod" value="0" step="5" /></label
+            ><button class="main" id="askSend" type="button" style="flex: 1">Demander le jet</button
+            ><button id="askCancel" type="button">Annuler</button>
+          </div>
+          <p class="sub" style="margin: 4px 0 0">
+            Le joueur reçoit la demande et lance d'un clic ; le résultat arrive dans le journal. Hors ligne,
+            le jet est lancé directement.
+          </p>
+        </details>
+        <textarea id="jrText" rows="2" placeholder="Écrire à la table…" aria-label="Message"></textarea>
+        <button class="main" type="submit">Envoyer</button>
+      </form>
+    </aside>
+    <div class="planov" id="creaOv" hidden role="dialog" aria-modal="true" aria-labelledby="creaTitle">
+      <div class="creabox card">
+        <div class="drhead">
+          <h2 id="creaTitle">Création de personnage</h2>
+          <button class="die" id="creaClose" aria-label="Fermer">✕</button>
+        </div>
+        <ol class="steps" id="creaSteps"></ol>
+        <div id="creaBody" class="creabody"></div>
+        <div class="row creanav">
+          <button id="creaPrev">Précédent</button><span style="flex: 1"></span
+          ><button class="main" id="creaNext">Suivant</button>
+        </div>
+      </div>
+    </div>
+    <div id="printArea" class="printarea" aria-hidden="true"></div>
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+    <footer class="credits">
+      Aide de jeu non officielle. Aria est une création de FibreTigre, publiée par Elder Craft d'après
+      l'actual play Game of Rôles produit par Gozulting. Pour jouer, procurez-vous le livre de règles :
+      <a href="https://www.elder-craft.com" target="_blank" rel="noopener">elder-craft.com</a>.
+    </footer>
+  </body>
+</html>

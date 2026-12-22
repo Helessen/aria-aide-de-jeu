@@ -1,0 +1,18 @@
+Lancer une partie
+
+Double-clique sur lancer-partie.bat, puis tape 1 ou 2.
+
+1. Partie à la maison (même box ou même Wi-Fi)
+La fenêtre affiche deux adresses :
+Toi (MJ) : http://localhost:3000
+Joueurs : http://192.168.x.x:3000, l'adresse à leur envoyer.
+
+2. Partie par Internet (joueurs à distance)
+La fenêtre affiche le lien à envoyer aux joueurs (https://…trycloudflare.com). Il est déjà copié
+dans le presse-papiers. La première fois, l'outil cloudflared s'installe tout seul.
+S'il n'y a pas de mot de passe de table, il en crée un et l'affiche : donne-le aux joueurs.
+Toi, tu restes sur http://localhost:3000, puisque c'est ce qui te donne le rôle de MJ.
+
+Garde la fenêtre noire ouverte pendant toute la partie. La fermer arrête le serveur.
+Si un joueur n'arrive pas à se connecter à la maison, c'est presque toujours le pare-feu Windows :
+au premier lancement, Windows demande s'il faut autoriser Node.js, coche Réseau privé.

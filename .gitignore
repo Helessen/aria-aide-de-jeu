@@ -1,0 +1,35 @@
+# --- Dépendances et build (se recréent avec npm install / npm run build) ---
+node_modules/
+dist/
+
+# --- Données de partie : personnages, notes, mot de passe de table ---
+partie.json
+partie.json.tmp
+sauvegardes/
+aria-partie*.json
+
+# --- Fichiers personnels ou de travail ---
+Claude outputs/
+plans/
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# --- Sons ajoutés par le MJ (droits d'auteur) : seul le mode d'emploi est versionné ---
+sons/*
+!sons/LISEZMOI.txt
+
+# --- Fichiers système et éditeurs ---
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# --- Anciens fichiers de travail et copie de la version publique (dépôt privé) ---
+/Aria – Fiche et dés.html
+/Aria – Fiche et dés.md
+/carte-aria.jpg
+/public-version/
+/publier-version-publique.bat

@@ -1,0 +1,17 @@
+Dossier de l'ambiance sonore
+============================
+
+Dépose ici tes fichiers audio (mp3, ogg, wav, m4a, flac), puis dans l'application :
+Outils MJ > Ambiance sonore > « Actualiser ».
+
+- « Ambiance » : joue en boucle (avec fondu) et remplace l'ambiance en cours.
+- « Effet » : joue une fois, par-dessus l'ambiance.
+- En réseau, les joueurs entendent la même chose ; ils peuvent couper le son de leur côté.
+
+Où trouver des sons :
+- Tabletop Audio (tabletopaudio.com) : ambiances de 10 minutes, gratuites pour un usage non commercial.
+- Freesound (freesound.org) : effets sonores, vérifier la licence de chaque son.
+- OpenGameArt (opengameart.org) : ambiances et effets sous licences libres (souvent CC-BY : citer l'auteur).
+
+Pocket Bard est une application à part (téléphone, tablette) : ses sons ne s'exportent pas,
+mais tu peux la faire tourner à côté de la table de jeu, sur ton téléphone relié à une enceinte.

@@ -1,0 +1,34 @@
+{
+  "name": "aria-table-de-jeu",
+  "version": "2.0.0",
+  "description": "Aide de jeu non officielle pour Aria (FibreTigre, Elder Craft) : fiches, dés 3D, carte, combat, bestiaire, partie en réseau hébergée par le MJ",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "node server.cjs",
+    "format": "prettier --write \"src/**/*.{ts,css}\" \"tests/**/*.ts\" index.html",
+    "format:check": "prettier --check \"src/**/*.{ts,css}\" \"tests/**/*.ts\" index.html"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@types/three": "^0.128.0",
+    "leaflet": "1.9.4",
+    "prettier": "^3.10.1",
+    "three": "0.128.0",
+    "typescript": "^5.6.3",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

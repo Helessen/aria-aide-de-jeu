@@ -1,0 +1,23 @@
+// Les 20 compétences officielles du livre et leurs deux caractéristiques (verrouillées sur la fiche).
+export const COMPETENCES_DEFAUT = [
+  ["Artisanat / Construire", "DEX", "INT"],
+  ["Combat à distance", "DEX", "INT"],
+  ["Combat rapproché", "FOR", "DEX"],
+  ["Connaissance de la nature", "DEX", "INT"],
+  ["Connaissance des secrets", "INT", "CHA"],
+  ["Courir / Sauter", "DEX", "END"],
+  ["Discrétion", "DEX", "CHA"],
+  ["Droit", "INT", "CHA"],
+  ["Esquiver", "DEX", "INT"],
+  ["Intimider", "FOR", "CHA"],
+  ["Lire / Écrire", "INT", "CHA"],
+  ["Mentir / Convaincre", "INT", "CHA"],
+  ["Perception", "INT", "CHA"],
+  ["Piloter", "DEX", "END"],
+  ["Psychologie", "END", "INT"],
+  ["Réflexes", "DEX", "INT"],
+  ["Serrures et pièges", "DEX", "END"],
+  ["Soigner", "INT", "CHA"],
+  ["Survie", "END", "INT"],
+  ["Voler", "DEX", "INT"],
+];
