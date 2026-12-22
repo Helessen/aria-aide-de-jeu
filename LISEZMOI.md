@@ -274,37 +274,14 @@ La création de personnage suit le même découpage dans `src/creation/` : `mode
 création de la fiche). La vue ne connaît pas le contrôleur : celui-ci s'inscrit auprès d'elle
 (`surRendu`) pour brancher ses écouteurs après chaque rendu.
 
-## Deux branches : `public` et `main`
+## Données de jeu (`src/data/`)
 
-Le code est **identique** sur les deux branches. Seul le dossier `src/data/` diffère :
+Le code ne contient pas de données de jeu en dur : elles sont toutes dans `src/data/`. Le code
+s'adapte à ce qu'il y trouve : une liste vide donne une saisie libre (le MJ saisit ses sortilèges,
+potions, exemples de magie), une liste remplie propose en plus ses choix.
 
-- `public` : données sans contenu du livre (version diffusable, accord d'Elder Craft) ;
-- `main` : données complètes du livre (usage privé : exemples de magie, sortilèges, potions,
-  descriptions des lieux…).
-
-Le code s'adapte aux données : une liste vide donne une saisie libre, une liste remplie propose en
-plus ses choix (sortilèges de Varna, potions de Kniga, exemples de magie par couleur).
-
-**Travailler** : on développe sur `public`, puis on reporte sur `main` en une commande, sans toucher
-aux données privées :
-
-```
-git checkout public
-git add . && git commit -m "…"
-git checkout main
-git checkout public -- . ":(exclude)src/data"
-git add . && git commit -m "Report depuis public"
-npm run build
-```
-
-**Publier la version publique** : le dépôt public est un dépôt à part, sans l'historique du dépôt
-privé. Après un commit sur `public`, `publier-version-publique.bat` (non versionné) recopie la
-branche `public` dans le dossier `public-version/` ; on y vérifie (`npm test`), puis on commit et on
-pousse vers le dépôt public. Un fichier supprimé sur `public` est à supprimer aussi à la main dans
-`public-version/`.
-
-`lancer-partie.bat` reconstruit l'application à chaque lancement : la version affichée est toujours
-celle de la branche en cours. Sans le `.bat`, lancer `npm run build` après un changement de branche.
+`lancer-partie.bat` reconstruit l'application à chaque lancement : la version affichée correspond
+toujours aux fichiers présents. Sans le `.bat`, lancer `npm run build` après une modification.
 
 ## Store central
 
